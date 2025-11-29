@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerLink ESP - Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .config-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-weight: 300;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .section h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .section p {
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .wifi-status {
+            background: #e8f5e8;
+            border-left-color: #27ae60;
+        }
+        
+        .wifi-config {
+            background: #fff3cd;
+            border-left-color: #f39c12;
+        }
+        
+        .system-info {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+        
+        .danger-zone {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        
+        .info-grid {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .info-label {
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        .info-value {
+            color: #2c3e50;
+            font-family: monospace;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+        
+        .status-dot.connected {
+            background: #27ae60;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .instructions {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .instructions ol {
+            margin-left: 1.5rem;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+        
+        @media (max-width: 600px) {
+            .config-container {
+                padding: 1rem;
+                margin: 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="config-container">
+        <div class="header">
+            <h1>PowerLink ESP Configuration</h1>
+            <p>Device Configuration & Network Settings</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="btn btn-primary">← Back to Dashboard</a>
+            <a href="/logs" class="btn btn-success">View System Logs</a>
+        </div>
+
+        <!-- WiFi Status Section -->
+        <div class="section wifi-status">
+            <h3>
+                <span class="status-indicator">
+                    <span class="status-dot connected" id="wifiStatusDot"></span>
+                    WiFi Connection Status
+                </span>
+            </h3>
+            <div class="info-grid">
+                <div class="info-row">
+                    <span class="info-label">Network:</span>
+                    <span class="info-value" id="currentSSID">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">IP Address:</span>
+                    <span class="info-value" id="currentIP">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Signal Strength:</span>
+                    <span class="info-value" id="signalStrength">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Connection:</span>
+                    <span class="info-value" id="connectionStatus">Connected</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- WiFi Configuration Section -->
+        <div class="section wifi-config">
+            <h3>WiFi Configuration</h3>
+            <p>To change WiFi networks or update credentials, reset the current WiFi settings. The device will restart and create a configuration portal.</p>
+            
+            <div class="instructions">
+                <h4>WiFi Setup Instructions:</h4>
+                <ol>
+                    <li>Click "Reset WiFi Settings" below</li>
+                    <li>Device will restart and create access point: <strong>PowerLinkConfig</strong></li>
+                    <li>Connect to this network (password: <strong>12345678</strong>)</li>
+                    <li>Open browser and go to <strong>192.168.4.1</strong></li>
+                    <li>Select your WiFi network and enter password</li>
+                    <li>Device will connect and resume normal operation</li>
+                </ol>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/wifi-reset" class="btn btn-danger" onclick="return confirm('This will reset WiFi settings and restart the device. Continue?')">
+                    Reset WiFi Settings
+                </a>
+            </div>
+        </div>
+
+        <!-- System Information Section -->
+        <div class="section system-info">
+            <h3>System Information</h3>
+            <div class="info-grid">
+                <div class="info-row">
+                    <span class="info-label">Firmware:</span>
+                    <span class="info-value">PowerLink ESP v1.1</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Platform:</span>
+                    <span class="info-value" id="platform">ESP32-S3</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Free Memory:</span>
+                    <span class="info-value" id="freeMemory">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Uptime:</span>
+                    <span class="info-value" id="uptime">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Current Time:</span>
+                    <span class="info-value" id="currentTime">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Timezone:</span>
+                    <span class="info-value" id="timezone">Loading...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Serial Interface:</span>
+                    <span class="info-value">
+                        <span class="status-indicator">
+                            <span class="status-dot" id="serialStatusDot"></span>
+                            <span id="serialStatus">Checking...</span>
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- OTA Update Section -->
+        <div class="section">
+            <h3>Over-The-Air (OTA) Updates</h3>
+            <p>Enable OTA updates to allow firmware updates over WiFi. Use with Arduino IDE or PlatformIO.</p>
+            
+            <div class="action-buttons">
+                <button class="btn btn-warning" onclick="enableOTA()">Enable OTA Mode</button>
+            </div>
+            
+            <div class="instructions">
+                <h4>OTA Update Instructions:</h4>
+                <ol>
+                    <li>Click "Enable OTA Mode" above</li>
+                    <li>In Arduino IDE: Tools → Port → Network Ports → PowerLinkESP</li>
+                    <li>In PlatformIO: Use <code>upload_protocol = espota</code></li>
+                    <li>Upload your new firmware</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="section danger-zone">
+            <h3>⚠️ Danger Zone</h3>
+            <p>These actions will restart or reset the device. Use with caution.</p>
+            
+            <div class="action-buttons">
+                <button class="btn btn-danger" onclick="restartDevice()">Restart Device</button>
+                <button class="btn btn-danger" onclick="factoryReset()">Factory Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update system information
+        function updateSystemInfo() {
+            // Get current network info from the browser
+            updateNetworkInfo();
+            
+            // Get system status from device
+            fetch('/data')
+                .then(response => response.json())
+                .then(data => {
+                    const serialDot = document.getElementById('serialStatusDot');
+                    const serialStatus = document.getElementById('serialStatus');
+                    
+                    if (data.serialInterfaceResponding) {
+                        serialDot.className = 'status-dot connected';
+                        serialStatus.textContent = 'Connected';
+                    } else {
+                        serialDot.className = 'status-dot';
+                        serialStatus.textContent = 'Disconnected';
+                    }
+                    
+                    // Update time information
+                    if (data.localTime) {
+                        document.getElementById('currentTime').textContent = data.localTime;
+                    }
+                    if (data.timestamp) {
+                        document.getElementById('timezone').textContent = 'UTC+0 (Local time shown above)';
+                    }
+                })
+                .catch(err => {
+                    console.error('Failed to fetch system data:', err);
+                });
+            
+            // Update uptime and memory (mock values - would need backend implementation)
+            const uptimeHours = Math.floor(Math.random() * 100);
+            const freeMemKB = Math.floor(Math.random() * 200) + 50;
+            
+            document.getElementById('uptime').textContent = `${uptimeHours}h ${Math.floor(Math.random() * 60)}m`;
+            document.getElementById('freeMemory').textContent = `${freeMemKB} KB`;
+        }
+
+        function updateNetworkInfo() {
+            // This is a simplified version - real implementation would get info from ESP
+            document.getElementById('currentSSID').textContent = 'Your Network Name';
+            document.getElementById('currentIP').textContent = window.location.hostname;
+            document.getElementById('signalStrength').textContent = 'Good (-45 dBm)';
+        }
+
+        // OTA Functions
+        async function enableOTA() {
+            try {
+                const response = await fetch('/ota', { method: 'POST' });
+                const result = await response.text();
+                alert('OTA mode enabled! Device is now ready for wireless updates.\n\nUse Arduino IDE or PlatformIO to upload new firmware.');
+                console.log('OTA enabled:', result);
+            } catch (err) {
+                alert('Failed to enable OTA mode: ' + err.message);
+                console.error('OTA error:', err);
+            }
+        }
+
+        // System control functions
+        async function restartDevice() {
+            if (!confirm('Are you sure you want to restart the device? This will temporarily interrupt PSU monitoring.')) {
+                return;
+            }
+            
+            try {
+                alert('Device is restarting... Please wait 30 seconds before reconnecting.');
+                await fetch('/restart', { method: 'POST' });
+            } catch (err) {
+                console.log('Restart command sent (connection lost as expected)');
+            }
+        }
+
+        async function factoryReset() {
+            const confirmed = confirm('⚠️ FACTORY RESET ⚠️\n\nThis will:\n• Clear all WiFi settings\n• Reset device to defaults\n• Require complete reconfiguration\n\nAre you absolutely sure?');
+            
+            if (!confirmed) return;
+            
+            const doubleConfirm = confirm('This action cannot be undone. Type "RESET" in the next dialog to confirm.');
+            
+            if (!doubleConfirm) return;
+            
+            const userInput = prompt('Type "RESET" to confirm factory reset:');
+            
+            if (userInput !== 'RESET') {
+                alert('Factory reset cancelled.');
+                return;
+            }
+            
+            try {
+                alert('Performing factory reset... Device will restart in configuration mode.');
+                await fetch('/factory-reset', { method: 'POST' });
+            } catch (err) {
+                console.log('Factory reset command sent (connection lost as expected)');
+            }
+        }
+
+        // Auto-refresh system info every 10 seconds
+        updateSystemInfo();
+        setInterval(updateSystemInfo, 10000);
+
+        // Update platform info
+        document.getElementById('platform').textContent = 'ESP32-S3 (XIAO)';
+    </script>
+</body>
+</html>

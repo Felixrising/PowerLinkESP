@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerLink ESP - Dual PSU Controller</title>
+    <script src="/chart.js"></script>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 300;
+            font-size: 1.8rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary { background: #3498db; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .status-bar {
+            background: rgba(255,255,255,0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e74c3c;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected { background: #27ae60; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .psu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .psu-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .psu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .psu-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .power-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .switch.on { background: #27ae60; }
+        
+        .switch::before {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        
+        .switch.on::before { transform: translateX(30px); }
+        
+        .readings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .reading-card {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .reading-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .reading-unit {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 0.2rem;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .control-group label {
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .control-group input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .control-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn-set {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-set:hover {
+            background: #27ae60;
+            transform: translateY(-1px);
+        }
+        
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-container h3 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        .chart-container > div {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 0 0.5rem; }
+            .psu-grid { grid-template-columns: 1fr; }
+            .readings-grid { grid-template-columns: 1fr; }
+            .controls { grid-template-columns: 1fr; }
+            .nav-buttons { flex-direction: column; align-items: center; }
+        }
+  </style>
+</head>
+<body>
+    <div class="header">
+        <h1>PowerLink ESP - Battery Charging Station</h1>
+        <div class="nav-buttons">
+            <a href="/config" class="btn btn-primary">Configuration</a>
+            <button class="btn btn-success" onclick="toggleBatteryPanel()">Battery Charging</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="systemStatus"></div>
+                <span id="systemStatusText">Connecting...</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="serialStatus"></div>
+                <span id="serialStatusText">Serial: Disconnected</span>
+            </div>
+            <div class="status-indicator">
+                <span id="systemTime">Loading time...</span>
+      </div>
+        </div>
+
+        <div class="psu-grid">
+            <!-- PSU 1 -->
+            <div class="psu-card">
+                <div class="psu-header">
+                    <h2 class="psu-title">Power Supply 1</h2>
+                    <div class="power-switch">
+                        <span>OFF</span>
+                        <div class="switch" id="psu1Switch" onclick="togglePSU(1)"></div>
+                        <span>ON</span>
+                    </div>
+                </div>
+                
+                <div class="readings-grid">
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1Voltage">0.000</div>
+                        <div class="reading-unit">Volts</div>
+      </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1Current">0.000</div>
+                        <div class="reading-unit">Amps</div>
+      </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1Power">0.000</div>
+                        <div class="reading-unit">Watts</div>
+      </div>
+    </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Set Voltage (0-31V)</label>
+                        <div class="input-group">
+                            <input type="number" id="psu1VoltageInput" min="0" max="31" step="0.1" placeholder="0.0">
+                            <button class="btn-set" onclick="setPSU1Voltage()">Set</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label>Set Current (0-10.1A)</label>
+                        <div class="input-group">
+                            <input type="number" id="psu1CurrentInput" min="0" max="10.1" step="0.1" placeholder="0.0">
+                            <button class="btn-set" onclick="setPSU1Current()">Set</button>
+      </div>
+        </div>
+      </div>
+      </div>
+
+            <!-- PSU 2 -->
+            <div class="psu-card">
+                <div class="psu-header">
+                    <h2 class="psu-title">Power Supply 2</h2>
+                    <div class="power-switch">
+                        <span>OFF</span>
+                        <div class="switch" id="psu2Switch" onclick="togglePSU(2)"></div>
+                        <span>ON</span>
+      </div>
+    </div>
+
+                <div class="readings-grid">
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2Voltage">0.000</div>
+                        <div class="reading-unit">Volts</div>
+        </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2Current">0.000</div>
+                        <div class="reading-unit">Amps</div>
+        </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2Power">0.000</div>
+                        <div class="reading-unit">Watts</div>
+        </div>
+      </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Set Voltage (0-31V)</label>
+                        <div class="input-group">
+                            <input type="number" id="psu2VoltageInput" min="0" max="31" step="0.1" placeholder="0.0">
+                            <button class="btn-set" onclick="setPSU2Voltage()">Set</button>
+                        </div>
+        </div>
+                    <div class="control-group">
+                        <label>Set Current (0-10.1A)</label>
+                        <div class="input-group">
+                            <input type="number" id="psu2CurrentInput" min="0" max="10.1" step="0.1" placeholder="0.0">
+                            <button class="btn-set" onclick="setPSU2Current()">Set</button>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+        <!-- Live Chart - Following Chart.js best practices -->
+        <div class="chart-container">
+            <h3>Live Power Monitoring</h3>
+            <div>
+                <canvas id="powerChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+  <script>
+        // Chart setup - initialize after page load
+        let chart = null;
+        
+        function initChart() {
+            const ctx = document.getElementById('powerChart');
+            if (!ctx) {
+                console.error('Chart canvas not found');
+                return;
+            }
+            
+            chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+                    datasets: [
+                        {
+                            label: 'PSU1 Voltage (V)',
+                            data: [],
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'PSU1 Current (A)',
+                            data: [],
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'PSU2 Voltage (V)',
+                            data: [],
+                            borderColor: '#f39c12',
+                            backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'PSU2 Current (A)',
+            data: [],
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+        },
+                        options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Time'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 35,
+                            title: {
+                                display: true,
+                                text: 'Value'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 0
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Global state
+        let psu1State = { on: false, responding: false };
+        let psu2State = { on: false, responding: false };
+
+        // Update functions
+        function updateData() {
+            fetch('/data')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    try {
+                                            // Update PSU 1
+                    document.getElementById('psu1Voltage').textContent = (data.psu1.voltage || 0).toFixed(3);
+                    document.getElementById('psu1Current').textContent = (data.psu1.current || 0).toFixed(3);
+                    document.getElementById('psu1Power').textContent = (data.psu1.power || 0).toFixed(3);
+                    
+                    // Update PSU 1 input placeholders
+                    if (data.psu1.voltageSet > 0) {
+                        document.getElementById('psu1VoltageInput').placeholder = data.psu1.voltageSet.toFixed(1) + 'V set';
+                    }
+                    if (data.psu1.currentSet > 0) {
+                        document.getElementById('psu1CurrentInput').placeholder = data.psu1.currentSet.toFixed(1) + 'A set';
+                    }
+                    
+                    // Update PSU 2
+                    document.getElementById('psu2Voltage').textContent = (data.psu2.voltage || 0).toFixed(3);
+                    document.getElementById('psu2Current').textContent = (data.psu2.current || 0).toFixed(3);
+                    document.getElementById('psu2Power').textContent = (data.psu2.power || 0).toFixed(3);
+        
+                    // Update PSU 2 input placeholders
+                    if (data.psu2.voltageSet > 0) {
+                        document.getElementById('psu2VoltageInput').placeholder = data.psu2.voltageSet.toFixed(1) + 'V set';
+                    }
+                    if (data.psu2.currentSet > 0) {
+                        document.getElementById('psu2CurrentInput').placeholder = data.psu2.currentSet.toFixed(1) + 'A set';
+                    }
+                        
+                        // Update switches
+                        psu1State = { on: data.psu1.on || false, responding: data.psu1.responding || false };
+                        psu2State = { on: data.psu2.on || false, responding: data.psu2.responding || false };
+                        
+                        const psu1Switch = document.getElementById('psu1Switch');
+                        const psu2Switch = document.getElementById('psu2Switch');
+                        
+                        if (psu1Switch) psu1Switch.className = data.psu1.on ? 'switch on' : 'switch';
+                        if (psu2Switch) psu2Switch.className = data.psu2.on ? 'switch on' : 'switch';
+        
+        // Update status indicators
+                        updateStatusIndicators(data);
+        
+                        // Update chart (keep only last 50 points)
+                        updateChart(data);
+      } catch (error) {
+                        console.error('Error processing data:', error);
+                    }
+                })
+                .catch(err => {
+                    console.error('Failed to fetch data:', err);
+                    updateStatusIndicators({ serialInterfaceResponding: false });
+                });
+    }
+
+        function updateStatusIndicators(data) {
+            const systemStatus = document.getElementById('systemStatus');
+            const systemStatusText = document.getElementById('systemStatusText');
+            const serialStatus = document.getElementById('serialStatus');
+            const serialStatusText = document.getElementById('serialStatusText');
+            const systemTime = document.getElementById('systemTime');
+
+            systemStatus.className = 'status-dot connected';
+            systemStatusText.textContent = 'System: Online';
+
+            if (data.serialInterfaceResponding) {
+                serialStatus.className = 'status-dot connected';
+                serialStatusText.textContent = 'Serial: Connected';
+            } else {
+                serialStatus.className = 'status-dot';
+                serialStatusText.textContent = 'Serial: Disconnected';
+      }
+            
+            // Update time display
+            if (data.localTime && systemTime) {
+                systemTime.textContent = data.localTime;
+            }
+        }
+
+        function updateChart(data) {
+            if (!chart || !chart.data) return; // Don't update if chart not properly initialized
+            
+            try {
+                const now = new Date().toLocaleTimeString();
+                
+                if (chart.data.labels.length > 50) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(dataset => {
+                        if (dataset.data && dataset.data.length > 0) {
+                            dataset.data.shift();
+                        }
+                    });
+                }
+                
+                chart.data.labels.push(now);
+                chart.data.datasets[0].data.push(data.psu1.voltage || 0);
+                chart.data.datasets[1].data.push(data.psu1.current || 0);
+                chart.data.datasets[2].data.push(data.psu2.voltage || 0);
+                chart.data.datasets[3].data.push(data.psu2.current || 0);
+                
+                chart.update('none');
+      } catch (error) {
+                console.error('Chart update error:', error);
+                // Don't let chart errors crash the page
+      }
+    }
+
+        // Control functions
+        async function togglePSU(psuNumber) {
+            const isOn = psuNumber === 1 ? psu1State.on : psu2State.on;
+            const endpoint = `/turnpsu${psuNumber}${isOn ? 'off' : 'on'}`;
+      
+      try {
+        const response = await fetch(endpoint, { method: 'POST' });
+        const result = await response.text();
+                console.log(`PSU${psuNumber} toggle result:`, result);
+            } catch (err) {
+                console.error(`Failed to toggle PSU${psuNumber}:`, err);
+      }
+    }
+
+        async function setPSU1Voltage() {
+            const voltage = document.getElementById('psu1VoltageInput').value;
+            if (!voltage) return;
+      
+      try {
+                const response = await fetch('/setpsu1voltage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `voltage=${voltage}`
+                });
+        const result = await response.text();
+                console.log('PSU1 voltage set:', result);
+                document.getElementById('psu1VoltageInput').value = '';
+            } catch (err) {
+                console.error('Failed to set PSU1 voltage:', err);
+      }
+    }
+
+        async function setPSU1Current() {
+            const current = document.getElementById('psu1CurrentInput').value;
+            if (!current) return;
+      
+      try {
+                const response = await fetch('/setpsu1current', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `current=${current}`
+                });
+        const result = await response.text();
+                console.log('PSU1 current set:', result);
+                document.getElementById('psu1CurrentInput').value = '';
+            } catch (err) {
+                console.error('Failed to set PSU1 current:', err);
+      }
+    }
+
+        async function setPSU2Voltage() {
+            const voltage = document.getElementById('psu2VoltageInput').value;
+            if (!voltage) return;
+      
+      try {
+                const response = await fetch('/setpsu2voltage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `voltage=${voltage}`
+                });
+        const result = await response.text();
+                console.log('PSU2 voltage set:', result);
+                document.getElementById('psu2VoltageInput').value = '';
+            } catch (err) {
+                console.error('Failed to set PSU2 voltage:', err);
+    }
+        }
+
+        async function setPSU2Current() {
+            const current = document.getElementById('psu2CurrentInput').value;
+            if (!current) return;
+            
+            try {
+                const response = await fetch('/setpsu2current', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `current=${current}`
+                });
+                const result = await response.text();
+                console.log('PSU2 current set:', result);
+                document.getElementById('psu2CurrentInput').value = '';
+            } catch (err) {
+                console.error('Failed to set PSU2 current:', err);
+            }
+    }
+
+                // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+      updateData();
+            setInterval(updateData, 2000); // Update every 2 seconds
+    });
+  </script>
+</body>
+</html>
