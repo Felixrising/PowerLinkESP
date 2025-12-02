@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerLinkESP-DuoPlus - PSU Controller</title>
+    <script src="/chart.js"></script>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 300;
+            font-size: 1.8rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-warning:hover { background: #e67e22; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .status-bar {
+            background: rgba(255,255,255,0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e74c3c;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected { background: #27ae60; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .psu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .psu-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .psu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .psu-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .power-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .switch.on { background: #27ae60; }
+        .switch.turningOff { background: #f39c12; }  /* Orange state when OFF command acknowledged but voltage not yet 0 */
+        
+        .switch::before {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        
+        .switch.on::before { transform: translateX(30px); }
+        
+        .readings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .reading-card {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .reading-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .reading-unit {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 0.2rem;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .control-group label {
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .control-group input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 1rem;
+            max-width: 100px;
+        }
+        
+        .control-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn-set {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-set:hover {
+            background: #27ae60;
+            transform: translateY(-1px);
+        }
+        
+        .chart-container {
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-container h3 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .chart-container > div {
+            position: relative;
+            width: 100%;
+        }
+        
+        .chart-container canvas{width:100%!important; height:100%;}
+        
+        @media (max-width: 768px) {
+            .container { padding: 0 0.5rem; }
+            .psu-grid { grid-template-columns: 1fr; }
+            .readings-grid { grid-template-columns: 1fr; }
+            .controls { grid-template-columns: 1fr; }
+            .nav-buttons { flex-direction: column; align-items: center; }
+        }
+
+        /* divider utility */
+        .divider-top{
+            margin-top:2rem;
+            padding-top:1rem;
+            border-top:2px solid #ecf0f1;
+        }
+
+        /* Battery charging control specific styles */
+        .charging-control {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .charging-control h3 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .charging-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            align-items: end;
+            margin-bottom: 1rem;
+        }
+        
+        .charging-controls label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-weight: 500;
+            color: #34495e;
+            font-size: 0.9rem;
+        }
+
+        .charging-controls select,
+        .charging-controls input {
+            padding: 0.4rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .charging-controls input:focus,
+        .charging-controls select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .charging-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            grid-column: 1 / -1;
+        }
+
+        .charging-status {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #27ae60;
+        }
+
+        .charging-status.inactive {
+            border-left-color: #95a5a6;
+            color: #7f8c8d;
+        }
+
+        .charging-status-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .charging-params {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .charging-param {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .psu-busy {
+            position: relative;
+            opacity: 0.7;
+        }
+
+        .psu-busy::after {
+            content: '⚡ CHARGING';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 193, 7, 0.9);
+            color: #000;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 15px 15px 0 0;
+            font-weight: bold;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .charging-history {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .charging-history h4 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .history-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 4px solid #3498db;
+        }
+
+        .history-card h5 {
+            margin: 0 0 0.8rem 0;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .history-content {
+            font-size: 0.9rem;
+        }
+
+        .history-content p {
+            margin: 0.3rem 0;
+            color: #7f8c8d;
+        }
+
+        .history-stat {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.3rem 0;
+        }
+
+        .history-stat .label {
+            font-weight: 500;
+            color: #34495e;
+        }
+
+        .history-stat .value {
+            color: #2c3e50;
+        }
+
+        .completion-reason {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .completion-reason.cutoff_reached {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .completion-reason.user_stopped {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .completion-reason.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        @media (max-width: 768px) {
+            .charging-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charging-buttons {
+                grid-column: 1 / -1;
+                flex-direction: column;
+            }
+        }
+  </style>
+</head>
+<body>
+    <div class="header">
+        <h1>PowerLinkESP-DuoPlus - PSU Controller</h1>
+        <div class="nav-buttons">
+            <a href="/" class="btn btn-primary">🏠 Dashboard</a>
+            <button id="charger-btn" class="btn btn-warning">🔋 Charger</button>
+            <a href="/config" class="btn btn-success">⚙️ Config</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div id="status-dot" class="status-dot"></div>
+                <span id="status-text">Connecting...</span>
+            </div>
+            <div class="status-indicator">
+                <span>Serial:</span>
+                <span id="serial-status">Disconnected</span>
+            </div>
+            <div class="status-indicator">
+                <span>Uptime:</span>
+                <span id="uptime">--:--:--</span>
+            </div>
+            <div class="status-indicator">
+                <span>Time:</span>
+                <span id="local-time">--:--:--</span>
+            </div>
+            </div>
+        <div id="charge-box" class="charging-control" style="display:none;">
+            <h3>Battery Charging Control</h3>
+            
+            <div id="charging-status" class="charging-status inactive">
+                <div class="charging-status-title">Status: Inactive</div>
+                <div id="charging-params" class="charging-params" style="display:none;">
+                    <div class="charging-param">
+                        <span>PSU:</span>
+                        <span id="status-psu">-</span>
+                    </div>
+                    <div class="charging-param">
+                        <span>Phase:</span>
+                        <span id="status-phase">-</span>
+                    </div>
+                    <div class="charging-param">
+                        <span>Target V:</span>
+                        <span id="status-target-v">-</span>
+                    </div>
+                    <div class="charging-param">
+                        <span>Charge I:</span>
+                        <span id="status-charge-i">-</span>
+                </div>
+                    <div class="charging-param">
+                        <span>Cutoff I:</span>
+                        <span id="status-cutoff-i">-</span>
+                    </div>
+                    <div class="charging-param">
+                        <span>Duration:</span>
+                        <span id="status-duration">-</span>
+                    </div>
+                    </div>
+                </div>
+                
+                <div class="charging-controls">
+                <label>PSU
+                    <select id="chg-psu">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                </label>
+                <label>Chemistry
+                    <select id="chg-chem">
+                        <option value="lipo">Li-Po 4.20V</option>
+                        <option value="lion">Li-ion 4.20V</option>
+                        <option value="hv">Li-HV 4.35V</option>
+                        <option value="lifepo">LiFePO4 3.65V</option>
+                        <option value="nicd">NiCd 1.45V</option>
+                        <option value="nimh">NiMH 1.45V</option>
+                    </select>
+                </label>
+                <label>Cells
+                    <input type="number" id="chg-cells" step="1" min="1">
+                </label>
+                <label>Capacity (mAh)
+                    <input type="number" id="chg-cap" step="10">
+                </label>
+                <label>C-rate
+                    <input type="number" id="chg-crate" step="0.1" value="1">
+                </label>
+                <label>Cutoff % (CV)
+                    <input type="number" id="chg-cutoffpct" step="1" value="10">
+                </label>
+                <div class="charging-buttons">
+                    <button id="prep-chg" class="btn btn-warning">Prep for Charging</button>
+                    <button id="start-chg" class="btn btn-success">Start Charging</button>
+                    <button id="stop-chg" class="btn btn-danger">Stop</button>
+                        </div>
+                    </div>
+            
+            <!-- Charging History Section -->
+            <div id="charging-history" class="charging-history">
+                <h4>Last Charging Cycles</h4>
+                <div class="history-grid">
+                    <div class="history-card">
+                        <h5>PSU 1 - Last Charge</h5>
+                        <div id="psu1-history" class="history-content">
+                            <p>No charging history available</p>
+                </div>
+            </div>
+                    <div class="history-card">
+                        <h5>PSU 2 - Last Charge</h5>
+                        <div id="psu2-history" class="history-content">
+                            <p>No charging history available</p>
+        </div>
+                </div>
+                </div>
+      </div>
+        </div>
+        <div class="psu-grid">
+            <!-- PSU 1 Card -->
+            <div class="psu-card">
+                <div class="psu-header">
+                    <h2 class="psu-title">Power Supply 1</h2>
+                    <div class="power-switch">
+                        <span>OFF</span>
+                        <div class="switch" id="psu1-toggle"></div>
+                        <span>ON</span>
+                    </div>
+                </div>
+                <div class="readings-grid">
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1-voltage">0.00</div>
+                        <div class="reading-unit">Voltage (V)</div>
+      </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1-current">0.00</div>
+                        <div class="reading-unit">Current (A)</div>
+      </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu1-power">0.00</div>
+                        <div class="reading-unit">Power (W)</div>
+      </div>
+    </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="psu1-vset">Set Voltage</label>
+                        <div class="input-group">
+                            <input type="number" id="psu1-vset" step="0.1" placeholder="0.0">
+                            <button class="btn-set" data-psu="1" data-type="voltage">Set</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="psu1-iset">Set Current</label>
+                        <div class="input-group">
+                            <input type="number" id="psu1-iset" step="0.1" placeholder="0.0">
+                            <button class="btn-set" data-psu="1" data-type="current">Set</button>
+      </div>
+        </div>
+      </div>
+      </div>
+            <!-- PSU 2 Card -->
+            <div class="psu-card">
+                <div class="psu-header">
+                    <h2 class="psu-title">Power Supply 2</h2>
+                    <div class="power-switch">
+                        <span>OFF</span>
+                        <div class="switch" id="psu2-toggle"></div>
+                        <span>ON</span>
+      </div>
+    </div>
+                <div class="readings-grid">
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2-voltage">0.00</div>
+                        <div class="reading-unit">Voltage (V)</div>
+        </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2-current">0.00</div>
+                        <div class="reading-unit">Current (A)</div>
+        </div>
+                    <div class="reading-card">
+                        <div class="reading-value" id="psu2-power">0.00</div>
+                        <div class="reading-unit">Power (W)</div>
+        </div>
+      </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="psu2-vset">Set Voltage</label>
+                        <div class="input-group">
+                            <input type="number" id="psu2-vset" step="0.1" placeholder="0.0">
+                            <button class="btn-set" data-psu="2" data-type="voltage">Set</button>
+                        </div>
+        </div>
+                    <div class="control-group">
+                        <label for="psu2-iset">Set Current</label>
+                        <div class="input-group">
+                            <input type="number" id="psu2-iset" step="0.1" placeholder="0.0">
+                            <button class="btn-set" data-psu="2" data-type="current">Set</button>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+        <div class="chart-container">
+            <h3>PSU 1 Real-time V/A</h3>
+            <canvas id="psu1Chart"></canvas>
+            </div>
+        <div class="chart-container" style="margin-top: 2rem;">
+            <h3>PSU 2 Real-time V/A</h3>
+            <canvas id="psu2Chart"></canvas>
+        </div>
+     
+    </div>
+
+  <script>
+        // DOM Elements
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const serialStatus = document.getElementById('serial-status');
+        const uptimeEl = document.getElementById('uptime');
+        const localTimeEl = document.getElementById('local-time');
+
+        const psu1Voltage = document.getElementById('psu1-voltage');
+        const psu1Current = document.getElementById('psu1-current');
+        const psu1Power = document.getElementById('psu1-power');
+        const psu1Toggle = document.getElementById('psu1-toggle');
+
+        const psu2Voltage = document.getElementById('psu2-voltage');
+        const psu2Current = document.getElementById('psu2-current');
+        const psu2Power = document.getElementById('psu2-power');
+        const psu2Toggle = document.getElementById('psu2-toggle');
+
+        // Chart instances
+        let psu1Chart;
+        let psu2Chart;
+
+        // Data polling
+        let dataPollInterval;
+        const MAX_DATA_POINTS = 60; // e.g., 5 minutes of data at 5s interval
+
+        // Charging elements
+        const chargingStatus = document.getElementById('charging-status');
+        const chargingParams = document.getElementById('charging-params');
+        const statusPsu = document.getElementById('status-psu');
+        const statusPhase = document.getElementById('status-phase');
+        const statusTargetV = document.getElementById('status-target-v');
+        const statusChargeI = document.getElementById('status-charge-i');
+        const statusCutoffI = document.getElementById('status-cutoff-i');
+        const statusDuration = document.getElementById('status-duration');
+        const prepChgBtn = document.getElementById('prep-chg');
+        const startChgBtn = document.getElementById('start-chg');
+        const stopChgBtn = document.getElementById('stop-chg');
+
+        function initPsu1Chart() {
+            if (psu1Chart) psu1Chart.destroy();
+            const ctx = document.getElementById('psu1Chart').getContext('2d');
+            psu1Chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+                    datasets: [{
+                        label: 'Voltage (V)',
+                            data: [],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        yAxisID: 'y',
+                    }, {
+                        label: 'Current (A)',
+                            data: [],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        yAxisID: 'y1',
+                    }]
+        },
+                        options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 3,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { display: true, title: { display: true, text: 'Time' }},
+                        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Voltage (V)' }},
+                        y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Current (A)' }, grid: { drawOnChartArea: false }},
+                            }
+                        }
+            });
+        }
+
+        function initPsu2Chart() {
+            if (psu2Chart) psu2Chart.destroy();
+            const ctx = document.getElementById('psu2Chart').getContext('2d');
+            psu2Chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Voltage (V)',
+                        data: [],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        yAxisID: 'y',
+                    }, {
+                        label: 'Current (A)',
+                        data: [],
+                        borderColor: 'rgb(255, 159, 64)',
+                        backgroundColor: 'rgba(255, 159, 64, 0.5)',
+                        yAxisID: 'y1',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 3,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { display: true, title: { display: true, text: 'Time' }},
+                        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Voltage (V)' }},
+                        y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Current (A)' }, grid: { drawOnChartArea: false }},
+                    }
+                }
+            });
+        }
+
+        function updateDashboard(data) {
+            statusDot.classList.add('connected');
+            statusText.textContent = `Connected to ${data.ip || 'device'}`;
+            serialStatus.textContent = data.serialInterfaceResponding ? 'Connected' : 'Disconnected';
+            
+            const uptime = new Date(data.uptime * 1000).toISOString().substr(11, 8);
+            uptimeEl.textContent = uptime;
+            localTimeEl.textContent = data.localTime ? new Date(data.localTime).toLocaleTimeString() : 'N/A';
+
+            // Update charging status and PSU busy states
+            const chargingActive = data.charging || false;
+            const selectedPSU = data.selectedPSU || 1;
+            
+            // Update PSU cards with busy state
+            const psu1Card = document.querySelector('.psu-card:nth-child(1)');
+            const psu2Card = document.querySelector('.psu-card:nth-child(2)');
+            
+            psu1Card.classList.toggle('psu-busy', chargingActive && selectedPSU === 1);
+            psu2Card.classList.toggle('psu-busy', chargingActive && selectedPSU === 2);
+
+            if (data.psu1) {
+                psu1Voltage.textContent = data.psu1.voltage.toFixed(3);
+                psu1Current.textContent = data.psu1.current.toFixed(3);
+                psu1Power.textContent = data.psu1.power.toFixed(2);
+                // Update button state: orange when turning off, green when on, gray when off
+                psu1Toggle.classList.toggle('on', data.psu1.on && !data.psu1.turningOff);
+                psu1Toggle.classList.toggle('turningOff', data.psu1.turningOff || false);
+                
+                // Disable controls if PSU1 is charging
+                const psu1Controls = psu1Card.querySelectorAll('input, button, .switch');
+                psu1Controls.forEach(ctrl => {
+                    if (ctrl.classList.contains('switch')) {
+                        ctrl.style.pointerEvents = (chargingActive && selectedPSU === 1) ? 'none' : 'auto';
+                    } else {
+                        ctrl.disabled = (chargingActive && selectedPSU === 1);
+                    }
+                });
+            }
+
+            if (data.psu2) {
+                psu2Voltage.textContent = data.psu2.voltage.toFixed(3);
+                psu2Current.textContent = data.psu2.current.toFixed(3);
+                psu2Power.textContent = data.psu2.power.toFixed(2);
+                // Update button state: orange when turning off, green when on, gray when off
+                psu2Toggle.classList.toggle('on', data.psu2.on && !data.psu2.turningOff);
+                psu2Toggle.classList.toggle('turningOff', data.psu2.turningOff || false);
+                
+                // Disable controls if PSU2 is charging
+                const psu2Controls = psu2Card.querySelectorAll('input, button, .switch');
+                psu2Controls.forEach(ctrl => {
+                    if (ctrl.classList.contains('switch')) {
+                        ctrl.style.pointerEvents = (chargingActive && selectedPSU === 2) ? 'none' : 'auto';
+            } else {
+                        ctrl.disabled = (chargingActive && selectedPSU === 2);
+                    }
+                });
+            }
+
+            // Update charging status display
+            if (chargingActive) {
+                chargingStatus.classList.remove('inactive');
+                chargingStatus.querySelector('.charging-status-title').textContent = 
+                    `Status: Active (PSU ${selectedPSU} - ${data.phase || 'CC'})`;
+                
+                statusPsu.textContent = selectedPSU;
+                statusPhase.textContent = data.phase || 'CC';
+                statusTargetV.textContent = data.targetVoltage ? data.targetVoltage.toFixed(2) + 'V' : '-';
+                statusChargeI.textContent = data.chargeCurrent ? data.chargeCurrent.toFixed(3) + 'A' : '-';
+                statusCutoffI.textContent = data.cvCutoffCurrent ? data.cvCutoffCurrent.toFixed(3) + 'A' : '-';
+                
+                // Use backend-calculated duration for accuracy
+                if (data.chargingDuration) {
+                    const minutes = Math.floor(data.chargingDuration / 60);
+                    const seconds = data.chargingDuration % 60;
+                    statusDuration.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    statusDuration.textContent = '-';
+                }
+                
+                chargingParams.style.display = 'grid';
+                prepChgBtn.disabled = true;
+                startChgBtn.disabled = true;
+                stopChgBtn.disabled = false;
+            } else {
+                chargingStatus.classList.add('inactive');
+                chargingStatus.querySelector('.charging-status-title').textContent = 'Status: Inactive';
+                chargingParams.style.display = 'none';
+                
+                // Button states depend on prep status
+                prepChgBtn.disabled = false;
+                startChgBtn.disabled = !data.chargingPrepared;
+                stopChgBtn.disabled = true;
+                
+                // Update prep button text based on prep status
+                prepChgBtn.textContent = data.chargingPrepared ? 'PSU Prepared' : 'Prep for Charging';
+                prepChgBtn.className = data.chargingPrepared ? 'btn btn-success' : 'btn btn-warning';
+            }
+
+            // Update charging history
+            updateChargingHistory(data.psu1History, 'psu1');
+            updateChargingHistory(data.psu2History, 'psu2');
+                        
+            const now = data.localTime ? new Date(data.localTime).toLocaleTimeString() : new Date().toLocaleTimeString();
+                        
+            if (psu1Chart && data.psu1) {
+                psu1Chart.data.labels.push(now);
+                psu1Chart.data.datasets[0].data.push(data.psu1.voltage);
+                psu1Chart.data.datasets[1].data.push(data.psu1.current);
+                if (psu1Chart.data.labels.length > MAX_DATA_POINTS) {
+                    psu1Chart.data.labels.shift();
+                    psu1Chart.data.datasets.forEach(dataset => dataset.data.shift());
+                }
+                psu1Chart.update('none');
+      }
+            
+            if (psu2Chart && data.psu2) {
+                psu2Chart.data.labels.push(now);
+                psu2Chart.data.datasets[0].data.push(data.psu2.voltage);
+                psu2Chart.data.datasets[1].data.push(data.psu2.current);
+                if (psu2Chart.data.labels.length > MAX_DATA_POINTS) {
+                    psu2Chart.data.labels.shift();
+                    psu2Chart.data.datasets.forEach(dataset => dataset.data.shift());
+                }
+                psu2Chart.update('none');
+            }
+        }
+
+        async function fetchData() {
+            try {
+                const response = await fetch('/data');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                updateDashboard(data);
+      } catch (error) {
+                console.error("Fetch error:", error);
+                statusDot.classList.remove('connected');
+                statusText.textContent = 'Connection Lost';
+            }
+        }
+
+        function startPolling() {
+            if (dataPollInterval) clearInterval(dataPollInterval);
+            fetchData(); // Initial fetch
+            dataPollInterval = setInterval(fetchData, 2000); // Poll every 2 seconds
+        }
+
+        function updateChargingHistory(historyData, psuId) {
+            const historyElement = document.getElementById(`${psuId}-history`);
+            
+            if (!historyData || !historyData.hasData) {
+                historyElement.innerHTML = '<p>No charging history available</p>';
+                return;
+            }
+            
+            // Format completion time
+            const completedDate = new Date(historyData.completedAt);
+            const timeStr = completedDate.toLocaleString();
+            
+            // Format durations
+            const totalMin = Math.floor(historyData.duration / 60);
+            const totalSec = historyData.duration % 60;
+            const ccMin = Math.floor(historyData.ccDuration / 60);
+            const ccSec = historyData.ccDuration % 60;
+            const cvMin = Math.floor(historyData.cvDuration / 60);
+            const cvSec = historyData.cvDuration % 60;
+            
+            const reasonClass = historyData.completionReason.replace('_', '');
+            const reasonText = historyData.completionReason.replace('_', ' ').toUpperCase();
+            
+            historyElement.innerHTML = `
+                <div class="history-stat">
+                    <span class="label">Completed:</span>
+                    <span class="value">${timeStr}</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">Total Time:</span>
+                    <span class="value">${totalMin}:${totalSec.toString().padStart(2, '0')}</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">CC Phase:</span>
+                    <span class="value">${ccMin}:${ccSec.toString().padStart(2, '0')}</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">CV Phase:</span>
+                    <span class="value">${cvMin}:${cvSec.toString().padStart(2, '0')}</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">Target V:</span>
+                    <span class="value">${historyData.targetVoltage.toFixed(2)}V</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">Charge I:</span>
+                    <span class="value">${historyData.chargeCurrent.toFixed(3)}A</span>
+                </div>
+                <div class="history-stat">
+                    <span class="label">Cutoff I:</span>
+                    <span class="value">${historyData.cutoffCurrent.toFixed(3)}A</span>
+                </div>
+                <span class="completion-reason ${reasonClass}">${reasonText}</span>
+            `;
+        }
+
+        async function postCmd(url, body) {
+      try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(body)
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const result = await response.text();
+                console.log(`${url.split('/').pop()} result:`, result);
+            } catch (error) {
+                console.error(`Error posting to ${url}:`, error);
+      }
+    }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initPsu1Chart();
+            initPsu2Chart();
+            startPolling();
+
+            psu1Toggle.addEventListener('click', () => {
+                const turnOn = !psu1Toggle.classList.contains('on');
+                postCmd(turnOn ? '/turnpsu1on' : '/turnpsu1off', {});
+            });
+
+            psu2Toggle.addEventListener('click', () => {
+                const turnOn = !psu2Toggle.classList.contains('on');
+                postCmd(turnOn ? '/turnpsu2on' : '/turnpsu2off', {});
+            });
+
+            document.querySelectorAll('.btn-set').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const psu = btn.dataset.psu;
+                    const type = btn.dataset.type;
+                    const value = document.getElementById(`psu${psu}-${type === 'voltage' ? 'v' : 'i'}set`).value;
+                    if (value) {
+                        postCmd(`/setpsu${psu}${type}`, { [type]: value });
+                    }
+                });
+            });
+
+            // Charger panel toggle
+            const chargeBox=document.getElementById('charge-box');
+            document.getElementById('charger-btn').addEventListener('click',()=>{
+                chargeBox.style.display = (chargeBox.style.display==='none' || chargeBox.style.display==='') ? 'block':'none';
+            });
+
+            // Prep charging handler
+            document.getElementById('prep-chg').addEventListener('click',()=>{
+                const selectedPSU = document.getElementById('chg-psu').value;
+                if(!selectedPSU) {
+                    alert('Please select a PSU first');
+                return;
+            }
+                postCmd('/prep-charging', {psu: selectedPSU});
+            });
+
+            // Start charging handler
+            document.getElementById('start-chg').addEventListener('click',async ()=>{
+                const params={
+                    psu:document.getElementById('chg-psu').value,
+                    batteryType:document.getElementById('chg-chem').value,
+                    cells:parseInt(document.getElementById('chg-cells').value),
+                    capacity:parseInt(document.getElementById('chg-cap').value),
+                    cRate:parseFloat(document.getElementById('chg-crate').value),
+                    cutoffPct:parseInt(document.getElementById('chg-cutoffpct').value)
+                };
+                
+                if(!params.cells||!params.capacity){alert('Fill all battery parameters');return;}
+                
+                // Get current PSU limits for validation
+                let limits;
+                try {
+                    const response = await fetch('/get-psu-limits');
+                    limits = await response.json();
+                } catch(e) {
+                    console.error('Failed to get PSU limits:', e);
+                    // Fallback to hardware limits
+                    limits = {maxVoltage: 31.0, maxCurrent: 10.1};
+                }
+                
+                // Calculate charging parameters for validation
+                let vPer = 4.2;
+                if(params.batteryType === "hv") vPer = 4.35;
+                else if(params.batteryType === "lifepo") vPer = 3.65;
+                else if(params.batteryType === "nicd" || params.batteryType === "nimh") vPer = 1.45;
+                
+                const targetVoltage = vPer * params.cells;
+                const chargeCurrent = (params.capacity / 1000.0) * params.cRate;
+                
+                // Remove hardcoded validation - let PSU hardware determine limits
+                // Validate against configured software limits only as guidance
+                let warnings = [];
+                if(targetVoltage > limits.maxVoltage) {
+                    warnings.push(`⚠️ Target voltage ${targetVoltage.toFixed(3)}V exceeds software limit ${limits.maxVoltage.toFixed(3)}V`);
+                }
+                if(chargeCurrent > limits.maxCurrent) {
+                    warnings.push(`⚠️ Charge current ${chargeCurrent.toFixed(3)}A exceeds software limit ${limits.maxCurrent.toFixed(3)}A`);
+                }
+                
+                if(warnings.length > 0) {
+                    const message = "Charging parameters exceed software limits:\n\n" + warnings.join('\n') + 
+                                  "\n\nNote: These are software safety limits. Your PSU hardware will ultimately determine what values are accepted." +
+                                  "\n\nProceed anyway?";
+                    if(!confirm(message)) {
+                        return;
+                    }
+                }
+                
+                // Show calculated parameters for confirmation
+                const power = targetVoltage * chargeCurrent;
+                const confirmMsg = `Charging Parameters:\n\n` +
+                                 `Target Voltage: ${targetVoltage.toFixed(3)}V (${vPer}V × ${params.cells} cells)\n` +
+                                 `Charge Current: ${chargeCurrent.toFixed(3)}A (${params.capacity}mAh × ${params.cRate}C)\n` +
+                                 `Max Power: ${power.toFixed(1)}W\n\n` +
+                                 `Software Limits: ${limits.maxVoltage.toFixed(3)}V / ${limits.maxCurrent.toFixed(3)}A\n` +
+                                 `(PSU hardware will determine actual acceptance)\n\n` +
+                                 `Start charging?`;
+                
+                if(confirm(confirmMsg)) {
+                    postCmd('/start-charging', params);
+                }
+            });
+
+            // Stop charging
+            document.getElementById('stop-chg').addEventListener('click',()=>{ postCmd('/stop-charging',{}); });
+            
+            // Real-time charging parameter validation
+            function updateChargingValidation() {
+                const chemistry = document.getElementById('chg-chem').value;
+                const cells = parseInt(document.getElementById('chg-cells').value) || 0;
+                const capacity = parseInt(document.getElementById('chg-cap').value) || 0;
+                const cRate = parseFloat(document.getElementById('chg-crate').value) || 0;
+                
+                if(cells > 0 && capacity > 0 && cRate > 0) {
+                    let vPer = 4.2;
+                    if(chemistry === "hv") vPer = 4.35;
+                    else if(chemistry === "lifepo") vPer = 3.65;
+                    else if(chemistry === "nicd" || chemistry === "nimh") vPer = 1.45;
+                    
+                    const targetV = vPer * cells;
+                    const chargeI = (capacity / 1000.0) * cRate;
+                    const power = targetV * chargeI;
+                    
+                    // Get or create validation display
+                    let validationDiv = document.getElementById('charging-validation');
+                    if(!validationDiv) {
+                        validationDiv = document.createElement('div');
+                        validationDiv.id = 'charging-validation';
+                        validationDiv.style.cssText = 'margin-top:10px; padding:10px; border-radius:5px; font-size:0.9em;';
+                        document.querySelector('.charging-controls').appendChild(validationDiv);
+                    }
+                    
+                    let html = `<strong>Calculated Parameters:</strong><br>`;
+                    html += `Target Voltage: ${targetV.toFixed(3)}V<br>`;
+                    html += `Charge Current: ${chargeI.toFixed(3)}A<br>`;
+                    html += `Max Power: ${power.toFixed(1)}W<br>`;
+                    
+                    // Fetch current limits and show validation
+                    fetch('/get-psu-limits')
+                        .then(r => r.json())
+                        .then(limits => {
+                            let warnings = [];
+                            if(targetV > limits.maxVoltage) {
+                                warnings.push(`⚠️ Voltage exceeds software limit (${limits.maxVoltage.toFixed(3)}V)`);
+                            }
+                            if(chargeI > limits.maxCurrent) {
+                                warnings.push(`⚠️ Current exceeds software limit (${limits.maxCurrent.toFixed(3)}A)`);
+                            }
+                            
+                            if(warnings.length > 0) {
+                                validationDiv.style.backgroundColor = '#fff3e0';
+                                validationDiv.style.borderLeft = '4px solid #ff9800';
+                                html += `<span style="color:#f57c00;">${warnings.join('<br>')}</span><br>`;
+                                html += `<small style="color:#666;">Note: Software limits for guidance. PSU hardware determines actual acceptance.</small>`;
+                            } else {
+                                validationDiv.style.backgroundColor = '#e8f5e8';
+                                validationDiv.style.borderLeft = '4px solid #4caf50';
+                                html += `<span style="color:#2e7d32;">✅ Within software limits (${limits.maxVoltage.toFixed(3)}V / ${limits.maxCurrent.toFixed(3)}A)</span>`;
+                            }
+                            
+                            validationDiv.innerHTML = html;
+                        })
+                        .catch(e => {
+                            console.error('Failed to validate against PSU limits:', e);
+                        });
+                } else {
+                    // Remove validation display if parameters incomplete
+                    const validationDiv = document.getElementById('charging-validation');
+                    if(validationDiv) validationDiv.remove();
+                }
+            }
+            
+            // Add event listeners for real-time validation
+            ['chg-chem', 'chg-cells', 'chg-cap', 'chg-crate'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateChargingValidation);
+                document.getElementById(id).addEventListener('change', updateChargingValidation);
+            });
+            
+            // Initial validation check
+            updateChargingValidation();
+    });
+  </script>
+</body>
+</html>

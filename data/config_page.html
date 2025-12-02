@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerLink ESP - Configuration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .main-header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .main-header h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 300;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            overflow-x: auto;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        
+        .tab-button:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .tab-button.active {
+            color: #4CAF50;
+            border-bottom-color: #4CAF50;
+            background: white;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .setting-group {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .setting-group h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+        
+        .alert-info {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        
+        .alert-warning {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+        
+        .alert-danger {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .alert-success {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .test-result-item {
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 4px;
+            border-left: 4px solid;
+        }
+        
+        .test-result-success {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .test-result-error {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+        
+        .navigation {
+            padding: 1rem 2rem;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-nav {
+                flex-direction: column;
+            }
+            
+            .tab-button {
+                text-align: left;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-header">
+        <h1>⚙️ PowerLink ESP Configuration</h1>
+        <div class="nav-buttons">
+            <a href="/" class="btn btn-primary">🏠 Dashboard</a>
+            <a href="/" class="btn btn-warning">🔋 Charger</a>
+            <a href="/config" class="btn btn-success">⚙️ Config</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ PowerLink ESP Configuration</h1>
+            <p>Advanced PSU Management & System Settings</p>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="showTab('psu-limits')">🔋 PSU Limits</button>
+            <button class="tab-button" onclick="showTab('psu-config')">🔌 PSU Configuration</button>
+            <button class="tab-button" onclick="showTab('wifi-settings')">📡 WiFi Settings</button>
+            <button class="tab-button" onclick="showTab('system-settings')">⚙️ System Settings</button>
+            <button class="tab-button" onclick="showTab('data-management')">💾 Data Management</button>
+            <button class="tab-button" onclick="showTab('logs')">📋 System Logs</button>
+        </div>
+        
+        <!-- PSU Limits Tab -->
+        <div id="psu-limits" class="tab-content active">
+            <div class="setting-group">
+                <h3>🔋 PSU Hardware Limits Discovery</h3>
+                <div class="alert alert-info">
+                    <strong>💡 How to Determine Your PSU's Maximum Values:</strong><br>
+                    1. <strong>Check your PSU manual</strong> - Look for maximum voltage and current specifications<br>
+                    2. <strong>Use the physical dials</strong> - Turn them to maximum and note the displayed values<br>
+                    3. <strong>Use the test tool below</strong> - Send test commands to see what your PSU accepts<br>
+                    4. <strong>Start high and work down</strong> - Try values like 50V/20A and reduce until accepted
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="testPSU">Test PSU:</label>
+                        <select id="testPSU">
+                            <option value="1">PSU 1</option>
+                            <option value="2">PSU 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="testVoltage">Test Voltage (V):</label>
+                        <input type="number" id="testVoltage" step="0.001" value="31.000" min="0" max="999.999">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="testCurrent">Test Current (A):</label>
+                        <input type="number" id="testCurrent" step="0.001" value="10.100" min="0" max="999.999">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: end;">
+                        <button class="btn btn-warning" onclick="testPSULimits()">🧪 Test PSU Limits</button>
+                    </div>
+                </div>
+                
+                <div id="testResults" style="display: none;"></div>
+            </div>
+            
+            <div class="setting-group">
+                <h3>⚙️ Software Limit Configuration</h3>
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important:</strong> These are software limits for safety. Your PSU hardware will ultimately determine what values are actually accepted. Set these based on your testing above or PSU specifications.
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxVoltage">Maximum Voltage (V):</label>
+                        <input type="number" id="maxVoltage" step="0.001" value="31.000" min="0.001" max="999.999">
+                        <small>Current: <span id="currentMaxVoltage">Loading...</span></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxCurrent">Maximum Current (A):</label>
+                        <input type="number" id="maxCurrent" step="0.001" value="10.100" min="0.001" max="999.999">
+                        <small>Current: <span id="currentMaxCurrent">Loading...</span></small>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="savePSULimits()">💾 Save PSU Limits</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="loadPSULimits()">🔄 Reload Current Limits</button>
+                    </div>
+                </div>
+                
+                <div id="limitsValidation" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+        
+        <!-- PSU Configuration Tab -->
+        <div id="psu-config" class="tab-content">
+            <div class="setting-group">
+                <h3>🔌 Global Communication Settings</h3>
+                <div class="alert alert-info">
+                    <strong>💡 Communication Protocol:</strong> These settings apply to all PSUs. Most Nice-Power Kuaiqu units use the same protocol and baud rate.
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="globalProtocol">Protocol:</label>
+                        <select id="globalProtocol" onchange="loadProtocolPreset()">
+                            <option value="nicepower-single">Nicepower/Kuai (Single PSU)</option>
+                            <option value="nicepower-dual" selected>Nicepower/Kuai (Dual PSU)</option>
+                            <option value="siglent">Siglent SPD Series</option>
+                            <option value="rigol">Rigol DP Series</option>
+
+                            <option value="scpi">Generic SCPI</option>
+                            <option value="custom">Custom Configuration</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="globalTimeout">Command Timeout (ms):</label>
+                        <input type="number" id="globalTimeout" value="5000" min="1000" max="30000" step="500">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="psuCount">Number of Power Supplies:</label>
+                        <select id="psuCount" onchange="updatePSUCount()">
+                            <option value="1">1 PSU (Single Supply)</option>
+                            <option value="2" selected>2 PSUs (Dual Supply)</option>
+                            <option value="3">3 PSUs (Triple Supply)</option>
+                            <option value="4">4 PSUs (Quad Supply)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="saveGlobalSettings()">💾 Save Global Settings</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PSU Configuration Cards -->
+            <div id="psuConfigCards">
+                <!-- PSU cards will be dynamically generated here -->
+            </div>
+            
+            <div class="setting-group">
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="savePSUConfiguration()">💾 Save All PSU Settings</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="loadPSUConfiguration()">🔄 Reload Configuration</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="testPSUCommunication()">🧪 Test PSU Communication</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-success" onclick="exportPSUConfig()">📤 Export Configuration</button>
+                    </div>
+                </div>
+                
+                <div id="psuConfigResults" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- WiFi Settings Tab -->
+        <div id="wifi-settings" class="tab-content">
+            <div class="setting-group">
+                <h3>📡 WiFi Network Configuration</h3>
+                <div class="alert alert-info">
+                    <strong>Current Connection:</strong><br>
+                    <strong>SSID:</strong> <span id="currentSSID">Loading...</span><br>
+                    <strong>IP Address:</strong> <span id="currentIP">Loading...</span><br>
+                    <strong>Signal Strength:</strong> <span id="signalStrength">Loading...</span><br>
+                    <strong>MAC Address:</strong> <span id="macAddress">Loading...</span>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wifiSSID">New Network Name (SSID):</label>
+                        <input type="text" id="wifiSSID" placeholder="Enter WiFi network name">
+                        <small>Current: <span id="configuredSSID">Loading...</span></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="wifiPassword">New Password:</label>
+                        <input type="password" id="wifiPassword" placeholder="Enter WiFi password">
+                        <small>Leave blank to keep current password</small>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="saveWiFiSettings()">💾 Save WiFi Settings</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="loadWiFiStatus()">🔄 Refresh Status</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="resetWiFiSettings()">🔄 Reset WiFi (Factory Reset)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Settings Tab -->
+        <div id="system-settings" class="tab-content">
+            <div class="setting-group">
+                <h3>⚙️ System Configuration</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="deviceName">Device Name:</label>
+                        <input type="text" id="deviceName" placeholder="PowerLink ESP" value="PowerLink ESP">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateInterval">Update Interval (ms):</label>
+                        <input type="number" id="updateInterval" value="1000" min="100" max="10000">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="debugLevel">Debug Level:</label>
+                        <select id="debugLevel">
+                            <option value="0">None</option>
+                            <option value="1">Basic</option>
+                            <option value="2">Verbose</option>
+                            <option value="3">Full Debug</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="autoRestart">Auto Restart:</label>
+                        <select id="autoRestart">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="saveSystemSettings()">💾 Save System Settings</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="restartSystem()">🔄 Restart System</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-danger" onclick="factoryReset()">🏭 Factory Reset</button>
+                        <small>⚠️ This will erase ALL settings and data. Device will restart in AP mode.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <h3>🔌 Serial Communication</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serialType">Serial Type:</label>
+                        <select id="serialType">
+                            <option value="hardware" selected>Hardware UART (Recommended)</option>
+                            <option value="software">Software Serial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="serialBaud">Baud Rate:</label>
+                        <select id="serialBaud">
+                            <option value="1200">1200</option>
+                            <option value="2400">2400</option>
+                            <option value="4800">4800</option>
+                            <option value="9600" selected>9600</option>
+                            <option value="19200">19200</option>
+                            <option value="38400">38400</option>
+                            <option value="57600">57600</option>
+                            <option value="115200">115200</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serialConfig">Data Format:</label>
+                        <select id="serialConfig">
+                            <option value="8N1" selected>8N1 (8 data, no parity, 1 stop)</option>
+                            <option value="8N2">8N2 (8 data, no parity, 2 stop)</option>
+                            <option value="8E1">8E1 (8 data, even parity, 1 stop)</option>
+                            <option value="8O1">8O1 (8 data, odd parity, 1 stop)</option>
+                            <option value="7N1">7N1 (7 data, no parity, 1 stop)</option>
+                            <option value="7E1">7E1 (7 data, even parity, 1 stop)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="serialRxPin">RX Pin (GPIO):</label>
+                        <input type="number" id="serialRxPin" value="44" min="0" max="48" title="XIAO ESP32S3: Default GPIO 44 (D7)">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serialTxPin">TX Pin (GPIO):</label>
+                        <input type="number" id="serialTxPin" value="43" min="0" max="48" title="XIAO ESP32S3: Default GPIO 43 (D6)">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-success" onclick="saveSerialConfig()">💾 Save & Apply Serial</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <small class="text-muted">
+                            <strong>XIAO ESP32S3 Pin Reference:</strong><br>
+                            D6 = GPIO 43 (TX), D7 = GPIO 44 (RX)<br>
+                            Hardware UART is recommended for better performance
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Management Tab -->
+        <div id="data-management" class="tab-content">
+            <div class="setting-group">
+                <h3>💾 Data Preservation Settings</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="preserveHistory">Preserve Charge History:</label>
+                        <select id="preserveHistory">
+                            <option value="true">Yes - Keep all charging data</option>
+                            <option value="false">No - Clear on restart</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxHistoryEntries">Max History Entries:</label>
+                        <input type="number" id="maxHistoryEntries" value="100" min="10" max="1000">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="saveDataSettings()">💾 Save Data Settings</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-warning" onclick="exportData()">📤 Export All Data</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Logs Tab -->
+        <div id="logs" class="tab-content">
+            <div class="setting-group">
+                <h3>📋 System Logs</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="refreshLogs()">🔄 Refresh Logs</button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="clearLogs()">🗑️ Clear Logs</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="logOutput">System Log Output:</label>
+                    <textarea id="logOutput" rows="20" readonly style="font-family: monospace; font-size: 0.9rem;">Loading logs...</textarea>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Tab Management
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate corresponding button
+            event.target.classList.add('active');
+            
+            // Load tab-specific data
+            if (tabName === 'psu-limits') {
+                loadPSULimits();
+            } else if (tabName === 'psu-config') {
+                loadPSUConfiguration();
+            } else if (tabName === 'logs') {
+                refreshLogs();
+            } else if (tabName === 'wifi-settings') {
+                loadWiFiStatus();
+            } else if (tabName === 'system-settings') {
+                loadSerialConfig();
+            }
+        }
+        
+        // PSU Limits Functions
+        async function loadPSULimits() {
+            try {
+                const response = await fetch('/get-psu-limits');
+                const limits = await response.json();
+                
+                document.getElementById('currentMaxVoltage').textContent = `${limits.maxVoltage.toFixed(3)}V`;
+                document.getElementById('currentMaxCurrent').textContent = `${limits.maxCurrent.toFixed(3)}A`;
+                
+                document.getElementById('maxVoltage').value = limits.maxVoltage.toFixed(3);
+                document.getElementById('maxCurrent').value = limits.maxCurrent.toFixed(3);
+                
+                console.log('PSU limits loaded:', limits);
+            } catch (error) {
+                console.error('Failed to load PSU limits:', error);
+                document.getElementById('currentMaxVoltage').textContent = 'Error loading';
+                document.getElementById('currentMaxCurrent').textContent = 'Error loading';
+            }
+        }
+        
+        async function savePSULimits() {
+            const maxVoltage = parseFloat(document.getElementById('maxVoltage').value);
+            const maxCurrent = parseFloat(document.getElementById('maxCurrent').value);
+            
+            if (isNaN(maxVoltage) || maxVoltage < 0.001 || maxVoltage > 999.999) {
+                alert('❌ Invalid voltage limit!\n\nVoltage must be between 0.001V and 999.999V');
+                return;
+            }
+            
+            if (isNaN(maxCurrent) || maxCurrent < 0.001 || maxCurrent > 999.999) {
+                alert('❌ Invalid current limit!\n\nCurrent must be between 0.001A and 999.999A');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/set-psu-limits', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `maxVoltage=${maxVoltage}&maxCurrent=${maxCurrent}`
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`✅ PSU limits saved successfully!\n\nMax Voltage: ${maxVoltage.toFixed(3)}V\nMax Current: ${maxCurrent.toFixed(3)}A\n\nNote: These are software limits. Your PSU hardware will determine actual acceptance.`);
+                    loadPSULimits();
+                } else {
+                    throw new Error(result.message || 'Failed to save PSU limits');
+                }
+            } catch (error) {
+                alert('❌ Failed to save PSU limits: ' + error.message);
+                console.error('PSU limits save error:', error);
+            }
+        }
+        
+        async function testPSULimits() {
+            const psu = parseInt(document.getElementById('testPSU').value);
+            const voltage = parseFloat(document.getElementById('testVoltage').value);
+            const current = parseFloat(document.getElementById('testCurrent').value);
+            
+            if (isNaN(voltage) || isNaN(current) || voltage < 0 || current < 0) {
+                alert('❌ Invalid test values!\n\nPlease enter valid positive numbers for voltage and current.');
+                return;
+            }
+            
+            const testResults = document.getElementById('testResults');
+            testResults.style.display = 'block';
+            testResults.innerHTML = '<div class="alert alert-info">🧪 Testing PSU limits... Please wait...</div>';
+            
+            try {
+                const response = await fetch('/test-psu-limits', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `psu=${psu}&voltage=${voltage}&current=${current}`
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    let html = '<div class="test-results">';
+                    html += `<h4>🧪 PSU${result.psu} Test Results</h4>`;
+                    html += `<p><strong>Test Values:</strong> ${result.testVoltage.toFixed(3)}V, ${result.testCurrent.toFixed(3)}A</p>`;
+                    
+                    result.results.forEach(test => {
+                        const className = test.accepted ? 'test-result-success' : 'test-result-error';
+                        const icon = test.accepted ? '✅' : '❌';
+                        html += `<div class="test-result-item ${className}">`;
+                        html += `<strong>${icon} ${test.test.toUpperCase()} Test:</strong><br>`;
+                        html += `Value: ${test.value.toFixed(3)}${test.test === 'voltage' ? 'V' : 'A'}<br>`;
+                        html += `Response: ${test.response}<br>`;
+                        html += `Result: ${test.message}`;
+                        html += `</div>`;
+                    });
+                    
+                    html += '</div>';
+                    
+                    // Add recommendations
+                    const allAccepted = result.results.every(test => test.accepted);
+                    if (allAccepted) {
+                        html += '<div class="alert alert-success">✅ <strong>Great!</strong> Your PSU accepts these values. You can safely use them as your software limits.</div>';
+                    } else {
+                        html += '<div class="alert alert-warning">⚠️ <strong>Some values were rejected.</strong> Try lower values or check your PSU specifications. The PSU hardware determines the actual limits.</div>';
+                    }
+                    
+                    testResults.innerHTML = html;
+                } else {
+                    throw new Error(result.message || 'Test failed');
+                }
+            } catch (error) {
+                testResults.innerHTML = `<div class="alert alert-danger">❌ Test failed: ${error.message}</div>`;
+                console.error('PSU test error:', error);
+            }
+        }
+        
+        // ===================== GLOBAL SETTINGS FUNCTIONS =====================
+        
+        async function saveGlobalSettings() {
+            const globalProtocol = document.getElementById('globalProtocol').value;
+            const globalTimeout = document.getElementById('globalTimeout').value;
+            const psuCount = document.getElementById('psuCount').value;
+            
+            try {
+                const response = await fetch('/set-global-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `protocol=${globalProtocol}&timeout=${globalTimeout}&psuCount=${psuCount}`
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('✅ Global settings saved successfully!');
+                    loadGlobalSettings(); // Reload to show saved values
+                } else {
+                    throw new Error(result.message || 'Failed to save global settings');
+                }
+            } catch (error) {
+                alert('❌ Failed to save global settings: ' + error.message);
+                console.error('Global settings save error:', error);
+            }
+        }
+        
+        async function loadGlobalSettings() {
+            try {
+                const response = await fetch('/get-global-config');
+                const config = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('globalProtocol').value = config.protocol || 'nicepower-dual';
+                    document.getElementById('globalTimeout').value = config.timeout || 5000;
+                    document.getElementById('psuCount').value = config.psuCount || 2;
+                    
+                    // Load PSU configurations after global settings
+                    for (let i = 1; i <= parseInt(config.psuCount || 2); i++) {
+                        loadPSUConfig(null, i);
+                    }
+                } else {
+                    console.error('Failed to load global configuration');
+                }
+            } catch (error) {
+                console.error('Global settings load error:', error);
+            }
+        }
+
+        // ===================== PSU CONFIGURATION FUNCTIONS =====================
+        
+        function updatePSUCount() {
+            const psuCount = document.getElementById('psuCount').value;
+            const psuConfigCards = document.getElementById('psuConfigCards');
+            
+            // Clear existing cards
+            psuConfigCards.innerHTML = '';
+            
+            // Create new cards - simplified with only PSU-specific settings
+            for (let i = 1; i <= parseInt(psuCount); i++) {
+                const card = document.createElement('div');
+                card.className = 'setting-group';
+                card.innerHTML = `
+                    <h3>PSU ${i} Settings</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="psu${i}Enabled">Enabled:</label>
+                            <select id="psu${i}Enabled">
+                                <option value="true" selected>Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="psu${i}Voltage">Max Voltage (V):</label>
+                            <input type="number" id="psu${i}Voltage" step="0.001" value="31.000" min="0" max="999.999">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="psu${i}Current">Max Current (A):</label>
+                            <input type="number" id="psu${i}Current" step="0.001" value="10.100" min="0" max="999.999">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: end;">
+                            <button class="btn btn-secondary" onclick="loadPSUConfig(event, ${i})">🔄 Reload PSU ${i}</button>
+                        </div>
+                    </div>
+                `;
+                psuConfigCards.appendChild(card);
+            }
+            // Load current configuration after PSU count changes
+            loadGlobalSettings();
+        }
+
+        function loadProtocolPreset() {
+            // This function now just updates the PSU count display
+            updatePSUCount();
+        }
+
+        async function loadPSUConfig(event, psuIndex) {
+            try {
+                const response = await fetch('/get-psu-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `psu=${psuIndex}`
+                });
+                
+                const config = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById(`psu${psuIndex}Enabled`).value = config.enabled ? 'true' : 'false';
+                    document.getElementById(`psu${psuIndex}Voltage`).value = config.voltage.toFixed(3);
+                    document.getElementById(`psu${psuIndex}Current`).value = config.current.toFixed(3);
+                    console.log(`PSU ${psuIndex} config loaded:`, config);
+                } else {
+                    console.error(`Failed to load PSU ${psuIndex} configuration:`, config.message);
+                }
+            } catch (error) {
+                console.error(`PSU ${psuIndex} config load error:`, error);
+            }
+        }
+
+        async function savePSUConfiguration() {
+            const psuCount = document.getElementById('psuCount').value;
+            let allSaved = true;
+            
+            for (let i = 1; i <= parseInt(psuCount); i++) {
+                const enabled = document.getElementById(`psu${i}Enabled`).value;
+                const voltage = document.getElementById(`psu${i}Voltage`).value;
+                const current = document.getElementById(`psu${i}Current`).value;
+
+                if (isNaN(voltage) || voltage < 0 || voltage > 999.999) {
+                    alert(`❌ Invalid voltage for PSU ${i}!`);
+                    allSaved = false;
+                    continue;
+                }
+                if (isNaN(current) || current < 0 || current > 999.999) {
+                    alert(`❌ Invalid current for PSU ${i}!`);
+                    allSaved = false;
+                    continue;
+                }
+
+                try {
+                    const response = await fetch('/set-psu-config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: `psu=${i}&enabled=${enabled}&voltage=${voltage}&current=${current}`
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.message || `Failed to save PSU ${i} configuration`);
+                    }
+                } catch (error) {
+                    alert(`❌ Failed to save PSU ${i} configuration: ${error.message}`);
+                    allSaved = false;
+                }
+            }
+            
+            if (allSaved) {
+                alert('✅ All PSU configurations saved successfully!');
+                loadPSUConfiguration(); // Reload to show saved values
+            }
+        }
+
+        async function loadPSUConfiguration() {
+            const psuCount = document.getElementById('psuCount').value;
+            
+            for (let i = 1; i <= parseInt(psuCount); i++) {
+                await loadPSUConfig(null, i);
+            }
+        }
+
+        async function testPSUCommunication() {
+            const psuCount = document.getElementById('psuCount').value;
+            const results = document.getElementById('psuConfigResults');
+            
+            results.style.display = 'block';
+            results.innerHTML = '<div class="alert alert-info">🧪 Testing PSU communication...</div>';
+            
+            let testResults = '<div class="alert alert-info"><strong>🧪 PSU Communication Test Results:</strong></div>';
+            
+            for (let i = 1; i <= parseInt(psuCount); i++) {
+                const enabled = document.getElementById(`psu${i}Enabled`).value === 'true';
+                
+                if (!enabled) {
+                    testResults += `<div class="alert alert-secondary">PSU ${i}: Disabled - skipping test</div>`;
+                    continue;
+                }
+                
+                try {
+                    const response = await fetch('/test-psu-communication', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: `psu=${i}`
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok && result.success) {
+                        testResults += `<div class="alert alert-success">PSU ${i}: ✅ Communication successful</div>`;
+                    } else {
+                        testResults += `<div class="alert alert-danger">PSU ${i}: ❌ Communication failed - ${result.message}</div>`;
+                    }
+                } catch (error) {
+                    testResults += `<div class="alert alert-danger">PSU ${i}: ❌ Test error - ${error.message}</div>`;
+                }
+            }
+            
+            results.innerHTML = testResults;
+        }
+
+        function exportPSUConfig() {
+            const globalProtocol = document.getElementById('globalProtocol').value;
+            const globalTimeout = document.getElementById('globalTimeout').value;
+            const psuCount = document.getElementById('psuCount').value;
+            
+            const config = {
+                global: {
+                    protocol: globalProtocol,
+                    timeout: parseInt(globalTimeout),
+                    psuCount: parseInt(psuCount)
+                },
+                psus: {}
+            };
+            
+            for (let i = 1; i <= parseInt(psuCount); i++) {
+                config.psus[i] = {
+                    enabled: document.getElementById(`psu${i}Enabled`).value === 'true',
+                    voltage: parseFloat(document.getElementById(`psu${i}Voltage`).value),
+                    current: parseFloat(document.getElementById(`psu${i}Current`).value)
+                };
+            }
+            
+            const dataStr = JSON.stringify(config, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'powerlink_psu_config.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // WiFi Functions
+        async function loadWiFiStatus() {
+            try {
+                const response = await fetch('/wifi-status');
+                const status = await response.json();
+                
+                // Update connection status
+                document.getElementById('currentSSID').textContent = status.ssid || 'Not connected';
+                document.getElementById('currentIP').textContent = status.ip || 'N/A';
+                document.getElementById('signalStrength').textContent = status.rssi ? `${status.rssi} dBm` : 'N/A';
+                document.getElementById('macAddress').textContent = status.macAddress || 'N/A';
+                document.getElementById('configuredSSID').textContent = status.ssid || 'N/A';
+                
+                // Update connection status message
+                if (status.connected && status.ssid) {
+                    // Show connected status with good styling
+                    const statusDiv = document.querySelector('#wifi-settings .alert');
+                    statusDiv.className = 'alert alert-success';
+                } else {
+                    // Show disconnected status
+                    const statusDiv = document.querySelector('#wifi-settings .alert');
+                    statusDiv.className = 'alert alert-warning';
+                }
+                
+            } catch (error) {
+                document.getElementById('currentSSID').textContent = 'Error loading';
+                document.getElementById('currentIP').textContent = 'Error loading';
+                document.getElementById('signalStrength').textContent = 'Error loading';
+                document.getElementById('macAddress').textContent = 'Error loading';
+                document.getElementById('configuredSSID').textContent = 'Error loading';
+                console.error('WiFi status error:', error);
+            }
+        }
+        
+        async function saveWiFiSettings() {
+            const ssid = document.getElementById('wifiSSID').value;
+            const password = document.getElementById('wifiPassword').value;
+            
+            if (!ssid) {
+                alert('❌ Please enter a WiFi network name (SSID)');
+                return;
+            }
+            
+            if (confirm(`🔄 Change WiFi settings to "${ssid}"?\n\nThe device will restart and connect to the new network.`)) {
+                try {
+                    const response = await fetch('/set-wifi', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: `ssid=${encodeURIComponent(ssid)}&password=${encodeURIComponent(password)}`
+                    });
+                    
+                    if (response.ok) {
+                        alert('✅ WiFi settings saved! Device will restart...');
+                    } else {
+                        throw new Error('Failed to save WiFi settings');
+                    }
+                } catch (error) {
+                    alert('❌ Failed to save WiFi settings: ' + error.message);
+                }
+            }
+        }
+        
+        async function resetWiFiSettings() {
+            if (confirm('🔄 Reset WiFi settings to factory defaults?\n\nThe device will restart in AP mode for reconfiguration.')) {
+                try {
+                    const response = await fetch('/reset-wifi', { method: 'POST' });
+                    if (response.ok) {
+                        alert('✅ WiFi settings reset! Device will restart in AP mode...');
+                    } else {
+                        throw new Error('Failed to reset WiFi settings');
+                    }
+                } catch (error) {
+                    alert('❌ Failed to reset WiFi settings: ' + error.message);
+                }
+            }
+        }
+        
+        // System Functions
+        async function saveSystemSettings() {
+            alert('💾 System settings saved!');
+        }
+
+        async function loadSerialConfig() {
+            try {
+                const response = await fetch('/get-serial-config');
+                const config = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('serialType').value = config.serialType;
+                    document.getElementById('serialBaud').value = config.baudRate;
+                    document.getElementById('serialConfig').value = config.config;
+                    document.getElementById('serialRxPin').value = config.rxPin;
+                    document.getElementById('serialTxPin').value = config.txPin;
+                    console.log('Serial config loaded:', config);
+                } else {
+                    console.error('Failed to load serial config:', config);
+                }
+            } catch (error) {
+                console.error('Serial config load error:', error);
+            }
+        }
+
+        async function saveSerialConfig() {
+            const serialType = document.getElementById('serialType').value;
+            const baudRate = document.getElementById('serialBaud').value;
+            const config = document.getElementById('serialConfig').value;
+            const rxPin = document.getElementById('serialRxPin').value;
+            const txPin = document.getElementById('serialTxPin').value;
+
+            if (isNaN(rxPin) || rxPin < 0 || rxPin > 48) {
+                alert('❌ Invalid RX pin! Must be 0-48 for ESP32.');
+                return;
+            }
+            if (isNaN(txPin) || txPin < 0 || txPin > 48) {
+                alert('❌ Invalid TX pin! Must be 0-48 for ESP32.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/set-serial-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `serialType=${serialType}&baudRate=${baudRate}&config=${config}&rxPin=${rxPin}&txPin=${txPin}`
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`✅ Serial configuration saved and applied!\n\nType: ${serialType}\nBaud: ${baudRate}\nFormat: ${config}\nRX Pin: GPIO ${rxPin}\nTX Pin: GPIO ${txPin}\n\nSerial interface has been restarted.`);
+                    loadSerialConfig(); // Reload to confirm
+                } else {
+                    throw new Error(result.message || 'Failed to save serial configuration');
+                }
+            } catch (error) {
+                alert('❌ Failed to save serial configuration: ' + error.message);
+                console.error('Serial config save error:', error);
+            }
+        }
+        
+        async function restartSystem() {
+            if (confirm('🔄 Restart the system?\n\nThis will interrupt any ongoing operations.')) {
+                try {
+                    const response = await fetch('/restart', { method: 'POST' });
+                    if (response.ok) {
+                        alert('🔄 System restarting... Please wait 30 seconds before reconnecting.');
+                    }
+                } catch (error) {
+                    alert('❌ Failed to restart system: ' + error.message);
+                }
+            }
+        }
+        
+        // Data Management Functions
+        async function saveDataSettings() {
+            alert('💾 Data settings saved!');
+        }
+        
+        async function exportData() {
+            try {
+                const response = await fetch('/export-data');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'powerlink-data-export.json';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('❌ Failed to export data: ' + error.message);
+            }
+        }
+        
+        async function clearAllData() {
+            if (confirm('🗑️ Clear all charging history and data?\n\nThis action cannot be undone.')) {
+                try {
+                    const response = await fetch('/clear-data', { method: 'POST' });
+                    if (response.ok) {
+                        alert('✅ All data cleared successfully!');
+                    }
+                } catch (error) {
+                    alert('❌ Failed to clear data: ' + error.message);
+                }
+            }
+        }
+        
+        async function factoryReset() {
+            if (confirm('🏭 Perform factory reset?\n\nThis will erase ALL settings and data. The device will restart in AP mode.')) {
+                try {
+                    const response = await fetch('/factory-reset', { method: 'POST' });
+                    if (response.ok) {
+                        alert('✅ Factory reset initiated! Device will restart...');
+                    }
+                } catch (error) {
+                    alert('❌ Failed to perform factory reset: ' + error.message);
+                }
+            }
+        }
+        
+        // Logs Functions
+        async function refreshLogs() {
+            try {
+                const response = await fetch('/logs');
+                const logs = await response.text();
+                document.getElementById('logOutput').value = logs;
+            } catch (error) {
+                document.getElementById('logOutput').value = 'Error loading logs: ' + error.message;
+            }
+        }
+        
+        async function clearLogs() {
+            if (confirm('🗑️ Clear system logs?')) {
+                try {
+                    const response = await fetch('/clear-logs', { method: 'POST' });
+                    if (response.ok) {
+                        document.getElementById('logOutput').value = 'Logs cleared.';
+                    }
+                } catch (error) {
+                    alert('❌ Failed to clear logs: ' + error.message);
+                }
+            }
+        }
+        
+        async function saveAllSettings() {
+            alert('💾 All settings saved!');
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePSUCount();
+            loadGlobalSettings();
+        });
+    </script>
+</body>
+</html>

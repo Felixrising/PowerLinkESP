@@ -1,0 +1,25 @@
++-------------------+-----------------------------+---------------------------+----------------------------+--------------------------------------------------------------+
+| Command           | Function                    | Min/Max Values             | Normal Success Response     | Notes                                                        |
++-------------------+-----------------------------+---------------------------+----------------------------+--------------------------------------------------------------+
+| <11000000000>     | Set PSU1 volts              | Min: 0.000V, Max: 31.00V   | <11OK0000000>               | Min: <11000000000> at 0.000V, lowest non-zero: <11000001000> at 0.001V, Max: <11031000000> at 31.000V |
+| <12000000000>     | Poll PSU1 volts             | N/A                        | Voltage value (e.g., <12000378000>) | Used to read the current voltage of PSU1                     |
+| <13000000000>     | Set PSU1 amps               | Min: 0.000A, Max: 10.10A   | <13OK0000000>               | Min: <13000000000> at 0.000A, lowest non-zero: <13000001000> at 0.001A, Max: <13010100000> at 10.100A |
+| <14000000000>     | Poll PSU1 current (amps)    | N/A                        | Current value (e.g., <14000016000>) | Used to read the current amperage of PSU1                    |
+| <18000000000>     | Turn PSU1 OFF               | N/A                        | <18OK0000000>               | Turns PSU1 OFF                                               |
+| <19000000000>     | Turn PSU1 ON                | N/A                        | <19OK0000000>               | Turns PSU1 ON                                                |
+| <21000000000>     | Set PSU2 volts              | Min: 0.000V, Max: 31.00V   | <21OK0000000>               | Min: <21000000000> at 0.000V, lowest non-zero: <21000001000> at 0.001V, Max: <21031000000> at 31.000V |
+| <22000000000>     | Poll PSU2 volts             | N/A                        | Voltage value (e.g., <22000000000>) | Used to read the current voltage of PSU2                     |
+| <23000000000>     | Set PSU2 amps               | Min: 0.000A, Max: 10.10A   | <23OK0000000>               | Min: <23000000000> at 0.000A, lowest non-zero: <23000001000> at 0.001A, Max: <23010100000> at 10.100A |
+| <24000000000>     | Poll PSU2 current (amps)    | N/A                        | Current value (e.g., <24000000000>) | Used to read the current amperage of PSU2                    |
+| <27000000000>     | Turn PSU2 ON                | N/A                        | <27OK0000000>               | 
+| <28000000000>     | Turn PSU2 OFF               | N/A                        | <28OK0000000>               | 
+| <26000000000>     | Return version information  | N/A                        | <26V5.000000>               | Firmware or protocol version?? - unconfirmed.                                |
+
+**IMPORTANT COMMAND FORMAT NOTES:**
+- Commands MUST be exactly 11 characters: <CCVVVVVV000>
+- CC = Command code (2 digits)
+- VVVVVV = Value * 1000 (6 digits, zero-padded)  
+- 000 = Address field (always "000" for this PSU)
+- Example: 4.000V PSU1 = <11004000000> (NOT <11004000>)
+- Hardware absolute limits: 31.000V / 10.100A (PSU will clamp higher values)
++-------------------+-----------------------------+---------------------------+----------------------------+--------------------------------------------------------------+
